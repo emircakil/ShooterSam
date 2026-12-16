@@ -10,6 +10,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "ShooterSamPlayerController.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -52,6 +53,22 @@ AShooterSamCharacter::AShooterSamCharacter()
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
+}
+
+void AShooterSamCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
+	
+	Gun = GetWorld()->SpawnActor<AGun>(GunClass);
+	
+	if (Gun)
+	{
+		Gun->SetOwner(this);	
+		Gun->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("WeaponSocket"));
+		Gun->OwnerController = GetController();
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -97,7 +114,7 @@ void AShooterSamCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 void AShooterSamCharacter::Shoot()
 {
-	UE_LOG(LogTemp, Display, TEXT("Shoot!"));
+	if (Gun) Gun->PullTrigger();
 }
 
 void AShooterSamCharacter::Move(const FInputActionValue& Value)
