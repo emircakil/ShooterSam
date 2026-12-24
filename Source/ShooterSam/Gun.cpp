@@ -19,6 +19,9 @@ AGun::AGun()
 	SkeletalMesh = CreateDefaultSubobject<USkeletalMeshComponent>("SkeletalMeshComponent");
 	SkeletalMesh->SetupAttachment(RootComponent);
 	
+	MuzzleFlashNiagara = CreateDefaultSubobject<UNiagaraComponent>("MuzzleFlashNiagaraComponent");
+	MuzzleFlashNiagara->SetupAttachment(SkeletalMesh);
+	
 
 }
 
@@ -27,7 +30,7 @@ void AGun::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	
+	MuzzleFlashNiagara->Deactivate();
 	
 }
 
@@ -41,6 +44,8 @@ void AGun::Tick(float DeltaTime)
 
 void AGun::PullTrigger()
 {
+	
+	MuzzleFlashNiagara->Activate(true);
 	
 	if (OwnerController)
 	{
@@ -61,7 +66,17 @@ void AGun::PullTrigger()
 		
 		if (IsHit)
 		{
-			DrawDebugSphere(GetWorld(), HitResult.Location, 32, 16, FColor::Red,true);
+		//	DrawDebugSphere(GetWorld(), HitResult.Location, 32, 16, FColor::Red,true);
+			
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(),ImpactNiagara ,HitResult.Location, HitResult.ImpactPoint.Rotation() , FVector(1.0f),true, true );
+		
+			AActor* HitActor = HitResult.GetActor();
+			
+			if (HitActor)
+			{
+				UGameplayStatics::ApplyDamage(HitActor, DamageMagnitude, OwnerController, this, UDamageType::StaticClass());
+			}
+			
 		}
 	}
 	

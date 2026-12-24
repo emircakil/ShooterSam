@@ -4,6 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "NiagaraFunctionLibrary.h"
+#include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
 #include "Gun.generated.h"
 
 UCLASS()
@@ -15,7 +18,6 @@ public:
 	// Sets default values for this actor's properties
 	AGun();
 	
-
 
 
 protected:
@@ -39,6 +41,15 @@ public:
 	
 	UPROPERTY(VisibleAnywhere)
 	float MaxRange = 100000.0f;
+	
+	UPROPERTY(VisibleAnywhere)
+	UNiagaraComponent* MuzzleFlashNiagara;
+	
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* ImpactNiagara;
+	
+	UPROPERTY(EditAnywhere)
+	float DamageMagnitude = 10.0f;
 	
 	void PullTrigger();
 	

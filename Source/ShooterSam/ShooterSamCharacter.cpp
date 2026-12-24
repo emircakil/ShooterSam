@@ -59,6 +59,8 @@ void AShooterSamCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	OnTakeAnyDamage.AddDynamic(this, &AShooterSamCharacter::OnDamageTaken);
+	
 	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
 	
 	Gun = GetWorld()->SpawnActor<AGun>(GunClass);
@@ -117,6 +119,13 @@ void AShooterSamCharacter::Shoot()
 	if (Gun) Gun->PullTrigger();
 }
 
+void AShooterSamCharacter::OnDamageTaken(AActor* DamagedActor, float Damage, const class UDamageType* DamageType,
+	class AController* InstigatedBy, AActor* DamageCauser)
+{
+	UE_LOG(LogTemp, Display, TEXT("Damage Taken %f"), Damage);
+	
+}
+
 void AShooterSamCharacter::Move(const FInputActionValue& Value)
 {
 	// input is a Vector2D
@@ -154,4 +163,5 @@ void AShooterSamCharacter::Look(const FInputActionValue& Value)
 		AddControllerYawInput(LookAxisVector.X);
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
+	
 }
