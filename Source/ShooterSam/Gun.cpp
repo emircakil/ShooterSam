@@ -49,8 +49,20 @@ void AGun::PullTrigger()
 		
 		OwnerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
 		
-		DrawDebugCamera(GetWorld(), ViewLocation, ViewRotation, 90.0f, 2.0f, FColor::Green, true, 10.0f);
+		FVector EndLocation = ViewLocation + ViewRotation.Vector() * MaxRange;;
 		
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(this);
+		Params.AddIgnoredActor(GetOwner());
+		
+		FHitResult HitResult;
+		
+		bool IsHit = GetWorld()->LineTraceSingleByChannel(HitResult, ViewLocation, EndLocation, ECC_GameTraceChannel1, Params);
+		
+		if (IsHit)
+		{
+			DrawDebugSphere(GetWorld(), HitResult.Location, 32, 16, FColor::Red,true);
+		}
 	}
 	
 }

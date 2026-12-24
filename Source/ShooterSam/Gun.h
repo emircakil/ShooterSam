@@ -37,6 +37,9 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	AController* OwnerController;
 	
+	UPROPERTY(VisibleAnywhere)
+	float MaxRange = 100000.0f;
+	
 	void PullTrigger();
 	
 };
